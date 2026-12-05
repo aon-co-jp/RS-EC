@@ -56,6 +56,23 @@ jobs:
         with:
           name: rs-ec-windows-x86_64
           path: rs-ec-windows-x86_64.zip
+      - name: Build Windows installer (.exe, Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $dst = "target\release\rs-ec.exe"
+          if (-not (Test-Path $dst)) {
+            $built = Get-ChildItem -Recurse -Filter "rs-ec.exe" | Where-Object { $_.Directory.Name -eq "release" } | Select-Object -First 1
+            New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+            Copy-Item $built.FullName $dst
+          }
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.0.0" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$v" "/O$PWD\installer-out" "/Frs-ec-windows-x86_64-setup" "installer\windows\rs-ec.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rs-ec-windows-x86_64-setup
+          path: installer-out/rs-ec-windows-x86_64-setup.exe
 
 
   build-windows-arm64:
@@ -77,6 +94,23 @@ jobs:
         with:
           name: rs-ec-windows-aarch64
           path: rs-ec-windows-aarch64.zip
+      - name: Build Windows installer (.exe, Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $dst = "target\release\rs-ec.exe"
+          if (-not (Test-Path $dst)) {
+            $built = Get-ChildItem -Recurse -Filter "rs-ec.exe" | Where-Object { $_.Directory.Name -eq "release" } | Select-Object -First 1
+            New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
+            Copy-Item $built.FullName $dst
+          }
+          $v = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "0.0.0" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$v" /DIsArm64 "/O$PWD\installer-out" "/Frs-ec-windows-aarch64-setup" "installer\windows\rs-ec.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rs-ec-windows-aarch64-setup
+          path: installer-out/rs-ec-windows-aarch64-setup.exe
 
   release:
     name: GitHub Releaseへ添付
@@ -90,3 +124,5 @@ jobs:
           files: |
             rs-ec-linux-x86_64/rs-ec-linux-x86_64.tar.gz
             rs-ec-windows-x86_64/rs-ec-windows-x86_64.zip
+            rs-ec-windows-x86_64-setup/rs-ec-windows-x86_64-setup.exe
+            rs-ec-windows-aarch64-setup/rs-ec-windows-aarch64-setup.exe
