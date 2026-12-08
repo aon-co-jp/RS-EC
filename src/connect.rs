@@ -2,7 +2,7 @@
 //!
 //! 形式は `POST /<パッケージ>.<Service>/<Method>`、`content-type: application/json`、本文は JSON オブジェクト。
 //! 例: `POST /rs_ec.Posts/Get` に `{"id": 3}`。認証は従来どおり `Authorization: Bearer <セッション>`。
-//! **JSON の読み込みは RS-JSON の `from_str_secure`(サイズ・深さ・重複キーの上限つき)**。
+//! **JSON の読み込みは RJSON の `from_str_secure`(サイズ・深さ・重複キーの上限つき)**。
 //! 成功は HTTP 200 + JSON(文字列だけを返す操作は `{"message": "..."}`)。失敗は `{"code": "...", "message": "..."}`
 //! (HTTP ステータスは Connect の対応表: 400/401/403/404/409/413/429/503 など)。
 //!
@@ -69,7 +69,7 @@ fn json_response(status: StatusCode, v: &Value) -> Response {
         .status(status)
         .content_type("application/json")
         .header(header::CACHE_CONTROL, "no-store")
-        .body(rust_json::fast::to_vec(v).unwrap_or_else(|_| b"{}".to_vec()))
+        .body(rjson::fast::to_vec(v).unwrap_or_else(|_| b"{}".to_vec()))
 }
 
 fn fail_with(status: StatusCode, code: &str, message: &str) -> Response {
@@ -126,11 +126,11 @@ impl Endpoint for Call {
             Ok(t) => t.trim(),
             Err(_) => return Ok(fail("invalid_argument", "body is not UTF-8")),
         };
-        let limits = rust_json::Limits { max_bytes: MAX_BODY, max_depth: 16, reject_duplicate_keys: true };
+        let limits = rjson::Limits { max_bytes: MAX_BODY, max_depth: 16, reject_duplicate_keys: true };
         let mut obj: Map<String, Value> = if text.is_empty() {
             Map::new()
         } else {
-            match rust_json::from_str_secure::<Value>(text, &limits) {
+            match rjson::from_str_secure::<Value>(text, &limits) {
                 Ok(Value::Object(m)) => m,
                 Ok(_) => return Ok(fail("invalid_argument", "body must be a JSON object")),
                 Err(e) => return Ok(fail("invalid_argument", &format!("invalid JSON: {e}"))),
@@ -163,7 +163,7 @@ impl Endpoint for Call {
             builder
                 .uri_str(path)
                 .content_type("application/json")
-                .body(rust_json::fast::to_vec(&Value::Object(obj)).unwrap_or_else(|_| b"{}".to_vec()))
+                .body(rjson::fast::to_vec(&Value::Object(obj)).unwrap_or_else(|_| b"{}".to_vec()))
         };
 
         let resp = self.inner.get_response(inner_req).await;
