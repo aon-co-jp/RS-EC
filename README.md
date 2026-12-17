@@ -21,7 +21,7 @@
 > - 会員管理(ポイント等。お気に入りのみ実装済み)
 > - 配送・在庫管理(在庫数フィールドはあるが自動引き落とし等は無し)
 > - プラグイン機構・管理画面(APIのみ、UIは無し)
-> - `aruaru-db`/PostgreSQL DUAL DB構成(現状はJSONファイル永続化のみ)
+> - `aruaru-db`/MongoDB DUAL DB構成(現状はJSONファイル永続化のみ)
 
 実装済みのAPI:
 
@@ -314,3 +314,7 @@ Apache-2.0
 ## 2026-12-09 依存更新 / Dependency update
 **日本語**: url 2.5.9・serde_json 1.0.157・cookie 0.18.3(該当するもの)へ lock を更新(RUSTSEC-2026-0592/0649/0650/0659/0594)。cargo check 成功。本番の入れ替えは未実施。
 **English**: Updated lockfiles to url 2.5.9, serde_json 1.0.157 and cookie 0.18.3 where present. cargo check passes. No production swap yet.
+
+## DUAL DB
+
+Dual storage with aruaru-db and MongoDB is planned.
