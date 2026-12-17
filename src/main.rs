@@ -29,7 +29,7 @@
 //! (`Mode::Private`/`Public`)を採用(EC-CUBEの商品カタログは通常
 //! 公開されるものであり、プロジェクト単位の細分化は不要と判断、
 //! `CLAUDE.md`参照)。ストレージは現時点でJSONファイル永続化
-//! (`aruaru-db`/PostgreSQL DUAL DB構成への移行は未着手)。
+//! (`aruaru-db`/MongoDB DUAL DB構成への移行は未着手)。
 
 mod access;
 mod accounts;
@@ -870,7 +870,7 @@ const INDEX_HTML: &str = r#"<!DOCTYPE html>
 <li>会員管理(ポイント等。お気に入りのみ実装済み)</li>
 <li>配送・在庫管理(在庫数フィールドはあるが自動引き落とし等は無し)</li>
 <li>プラグイン機構・管理画面(APIのみ、UIは無し)</li>
-<li><code>aruaru-db</code>/PostgreSQL DUAL DB構成(現状はJSONファイル永続化のみ)</li>
+<li><code>aruaru-db</code>/MongoDB DUAL DB構成(現状はJSONファイル永続化のみ)</li>
 </ul>
 </div>
 
